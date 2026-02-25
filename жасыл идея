@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Жасыл кодерлер</title>
+
+<style>
+body { font-family: Arial; text-align:center; background:#eaf7ea; margin:0; }
+nav { background:#2e7d32; padding:10px; }
+nav button { margin:5px; padding:10px 20px; border:none; cursor:pointer; }
+section { display:none; padding:20px; }
+.active { display:block; }
+.container { margin-top:20px; }
+.box { width:120px; height:120px; border:2px dashed black; display:inline-block; margin:10px; }
+.item { padding:10px; background:#90caf9; margin:5px; cursor:grab; }
+</style>
+</head>
+
+<body>
+
+<nav>
+<button onclick="show('home')">Басты бет</button>
+<button onclick="show('quiz')">Викторина</button>
+<button onclick="show('sort')">Сұрыптау ойыны</button>
+<button onclick="show('quest')">Эко-квест</button>
+<button onclick="show('clicker')">Эко-кликер</button>
+</nav>
+
+<section id="home" class="active">
+<h1>🌱 Жасыл кодерлер</h1>
+<p>Экологиялық ойын платформасы</p>
+</section>
+
+<!-- ВИКТОРИНА -->
+<section id="quiz">
+<h2>Эко-викторина</h2>
+<div id="q"></div>
+<div id="options"></div>
+<p id="progress"></p>
+<p id="result"></p>
+</section>
+
+<!-- СҰРЫПТАУ -->
+<section id="sort">
+<h2>Қалдықты сұрыпта</h2>
+<div class="container">
+<div class="box" ondrop="drop(event,'plastic')" ondragover="allowDrop(event)">Пластик</div>
+<div class="box" ondrop="drop(event,'paper')" ondragover="allowDrop(event)">Қағаз</div>
+<div class="box" ondrop="drop(event,'glass')" ondragover="allowDrop(event)">Шыны</div>
+</div>
+
+<div class="container">
+<div id="bottle" class="item" draggable="true" ondragstart="drag(event,'plastic')">Бөтелке</div>
+<div id="newspaper" class="item" draggable="true" ondragstart="drag(event,'paper')">Газет</div>
+<div id="jar" class="item" draggable="true" ondragstart="drag(event,'glass')">Банка</div>
+</div>
+
+<p id="sortScore"></p>
+</section>
+
+<!-- КВЕСТ -->
+<section id="quest">
+<h2>Эко-квест</h2>
+<div id="story"></div>
+<div id="choices"></div>
+<p id="questResult"></p>
+</section>
+
+<!-- КЛИКЕР -->
+<section id="clicker">
+<h2>Энергия үнемдеу ойыны</h2>
+<p>Ұпай: <span id="energyScore">0</span></p>
+<button onclick="addEnergy()">Жарықты өшір</button>
+<button onclick="addEnergy()">Суды жап</button>
+<button onclick="addEnergy()">Құрылғыны өшір</button>
+</section>
+
+<script>
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+//////////////////// ВИКТОРИНА
+const questions = [
+{q:"Пластик қай контейнерге?", o:["Сары","Көк","Жасыл"], a:0},
+{q:"Суды қалай үнемдейміз?", o:["Ашық қалдыру","Жабу","Ештеңе"], a:1},
+{q:"Энергияны үнемдеу?", o:["Жарықты өшіру","Қосу","Қарау"], a:0},
+{q:"Орманды қорғау?", o:["Ағаш отырғызу","Кесу","Жану"], a:0},
+{q:"Қағаз қайда?", o:["Көк","Қызыл","Жасыл"], a:0}
+];
+
+let qi=0, score=0;
+
+function loadQ(){
+if(qi>=questions.length){
+document.getElementById("result").innerText="Ұпай: "+score;
+return;
+}
+let q=questions[qi];
+document.getElementById("q").innerText=q.q;
+document.getElementById("options").innerHTML="";
+q.o.forEach((opt,i)=>{
+let b=document.createElement("button");
+b.innerText=opt;
+b.onclick=()=>{ if(i===q.a) score++; qi++; loadQ(); };
+document.getElementById("options").appendChild(b);
+});
+document.getElementById("progress").innerText=(qi+1)+" / "+questions.length;
+}
+loadQ();
+
+//////////////////// СҰРЫПТАУ
+let sortScore=0, dragType="";
+function allowDrop(e){ e.preventDefault(); }
+function drag(e,type){ dragType=type; }
+function drop(e,target){
+if(dragType===target){ sortScore++; }
+document.getElementById("sortScore").innerText="Ұпай: "+sortScore;
+}
+
+//////////////////// КВЕСТ
+let step=0;
+const quest = [
+{
+text:"Сен орманда қоқыс көрдің.",
+choices:[
+{t:"Жинау", next:1},
+{t:"Тастап кету", next:2}
+]
+},
+{
+text:"Табиғатты қорғадың! 👍",
+choices:[]
+},
+{
+text:"Табиғатқа зиян келтірдің 😢",
+choices:[]
+}
+];
+
+function loadQuest(){
+let s=quest[step];
+document.getElementById("story").innerText=s.text;
+document.getElementById("choices").innerHTML="";
+s.choices.forEach(c=>{
+let b=document.createElement("button");
+b.innerText=c.t;
+b.onclick=()=>{ step=c.next; loadQuest(); };
+document.getElementById("choices").appendChild(b);
+});
+}
+loadQuest();
+
+//////////////////// КЛИКЕР
+let energy=0;
+function addEnergy(){
+energy++;
+document.getElementById("energyScore").innerText=energy;
+}
+</script>
+
+</body>
+</html>
